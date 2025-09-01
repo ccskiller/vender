@@ -1,0 +1,271 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <title>Vendor Dashboard - FoodieExpress</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: "Montserrat", sans-serif;
+    }
+    button i {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center space-x-2">
+        <img
+          alt="Logo of a burger icon in orange and white"
+          class="w-10 h-10"
+          height="40"
+          src="logo.png"
+          width="40"
+        />
+        <h1 class="text-2xl font-bold text-orange-600">FoodieExpress Vendor</h1>
+      </a>
+      <nav class="hidden md:flex space-x-8 text-gray-700 font-semibold">
+        <a class="hover:text-orange-600 transition" href="Dashboard.html">Dashboard</a>
+        <a class="hover:text-orange-600 transition" href="Menu.html">Menu</a>
+        <a class="hover:text-orange-600 transition" href="order.html">Orders</a>
+        <a class="hover:text-orange-600 transition" href="index.html">Logout</a>
+      </nav>
+      <button
+        aria-label="Open menu"
+        class="md:hidden text-gray-700 focus:outline-none"
+        id="mobile-menu-button"
+      >
+        <i class="fas fa-bars fa-lg"></i>
+      </button>
+    </div>
+    <!-- Mobile Menu -->
+    <nav class="hidden md:hidden bg-white border-t border-gray-200" id="mobile-menu">
+      <a
+        class="block px-4 py-3 border-b border-gray-200 text-gray-700 font-semibold hover:bg-orange-50"
+        href="vendor-dashboard.html"
+        >Dashboard</a
+      >
+      <a
+        class="block px-4 py-3 border-b border-gray-200 text-gray-700 font-semibold hover:bg-orange-50"
+        href="vendor-menu.html"
+        >Menu</a
+      >
+      <a
+        class="block px-4 py-3 border-b border-gray-200 text-gray-700 font-semibold hover:bg-orange-50"
+        href="vendor-orders.html"
+        >Orders</a
+      >
+      <a
+        class="block px-4 py-3 text-gray-700 font-semibold hover:bg-orange-50"
+        href="index.html"
+        >Logout</a
+      >
+    </nav>
+  </header>
+
+  <main class="container mx-auto px-4 py-12 flex-grow">
+    <h2 class="text-3xl font-bold text-orange-600 mb-8">Vendor Dashboard</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+      <!-- Total Menu Items -->
+      <div class="bg-white rounded-lg shadow p-6 flex flex-col items-center">
+        <i class="fas fa-utensils text-orange-600 text-5xl mb-4"></i>
+        <h3 class="text-xl font-semibold mb-2">Total Menu Items</h3>
+        <p id="total-menu-items" class="text-3xl font-bold text-gray-800">0</p>
+      </div>
+
+      <!-- Total Orders -->
+      <div class="bg-white rounded-lg shadow p-6 flex flex-col items-center">
+        <i class="fas fa-receipt text-orange-600 text-5xl mb-4"></i>
+        <h3 class="text-xl font-semibold mb-2">Total Orders</h3>
+        <p id="total-orders" class="text-3xl font-bold text-gray-800">0</p>
+      </div>
+
+      <!-- Total Revenue -->
+      <div class="bg-white rounded-lg shadow p-6 flex flex-col items-center">
+        <i class="fas fa-dollar-sign text-orange-600 text-5xl mb-4"></i>
+        <h3 class="text-xl font-semibold mb-2">Total Revenue</h3>
+        <p id="total-revenue" class="text-3xl font-bold text-gray-800">$0.00</p>
+      </div>
+    </div>
+
+    <section class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-2xl font-semibold mb-6">Manage Menu Items & Stock</h3>
+      <div id="menu-items-list" class="space-y-6 max-h-[600px] overflow-auto">
+        <p class="text-gray-600">Loading menu items...</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-orange-600 text-white py-6 mt-auto">
+    <div class="container mx-auto px-4 text-center text-sm">
+      © 2024 FoodieExpress. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuButton = document.getElementById("mobile-menu-button");
+    const mobileMenu = document.getElementById("mobile-menu");
+    mobileMenuButton.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+
+    // Storage keys
+    const MENU_STORAGE_KEY = "vendorMenuItems";
+    const ORDERS_STORAGE_KEY = "vendorOrders";
+
+    // Elements
+    const totalMenuItemsEl = document.getElementById("total-menu-items");
+    const totalOrdersEl = document.getElementById("total-orders");
+    const totalRevenueEl = document.getElementById("total-revenue");
+    const menuItemsListEl = document.getElementById("menu-items-list");
+
+    // Load data
+    let menuItems = JSON.parse(localStorage.getItem(MENU_STORAGE_KEY)) || [];
+    let orders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY)) || [];
+
+    // Save menu items
+    function saveMenuItems() {
+      localStorage.setItem(MENU_STORAGE_KEY, JSON.stringify(menuItems));
+    }
+
+    // Update dashboard stats
+    function updateStats() {
+      totalMenuItemsEl.textContent = menuItems.length;
+      totalOrdersEl.textContent = orders.length;
+
+      const revenue = orders.reduce((sum, order) => {
+        return sum + order.items.reduce((itemSum, item) => itemSum + item.price * item.qty, 0);
+      }, 0);
+      totalRevenueEl.textContent = `$${revenue.toFixed(2)}`;
+    }
+
+    // Render menu items with stock management
+    function renderMenuItems() {
+      menuItemsListEl.innerHTML = "";
+      if (menuItems.length === 0) {
+        menuItemsListEl.innerHTML = '<p class="text-gray-600">No menu items added yet.</p>';
+        return;
+      }
+
+      menuItems.forEach((item, index) => {
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "border border-gray-300 rounded p-4 flex flex-col md:flex-row md:items-center md:justify-between";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "flex items-center space-x-4 mb-4 md:mb-0";
+
+        const img = document.createElement("img");
+        img.src = item.image;
+        img.alt = `Image of ${item.name}`;
+        img.className = "w-24 h-24 object-cover rounded";
+
+        const textDiv = document.createElement("div");
+        textDiv.className = "flex flex-col";
+
+        const nameH4 = document.createElement("h4");
+        nameH4.className = "text-xl font-semibold text-orange-600";
+        nameH4.textContent = item.name;
+
+        const ingredientsP = document.createElement("p");
+        ingredientsP.className = "text-gray-700";
+        ingredientsP.textContent = "Ingredients: " + item.ingredients.join(", ");
+
+        const variantsP = document.createElement("p");
+        variantsP.className = "text-gray-700 mt-1";
+        variantsP.textContent = "Variants: " + item.variants.map(v => `${v.name} ($${v.price.toFixed(2)})`).join(", ");
+
+        textDiv.appendChild(nameH4);
+        textDiv.appendChild(ingredientsP);
+        textDiv.appendChild(variantsP);
+
+        infoDiv.appendChild(img);
+        infoDiv.appendChild(textDiv);
+
+        const stockDiv = document.createElement("div");
+        stockDiv.className = "flex flex-col space-y-2";
+
+        item.variants.forEach((variant, vIndex) => {
+          const variantRow = document.createElement("div");
+          variantRow.className = "flex items-center space-x-2";
+
+          const variantLabel = document.createElement("span");
+          variantLabel.className = "font-semibold text-gray-800 w-32";
+          variantLabel.textContent = variant.name;
+
+          const stockInput = document.createElement("input");
+          stockInput.type = "number";
+          stockInput.min = "0";
+          stockInput.value = variant.stock !== undefined ? variant.stock : 0;
+          stockInput.className = "w-20 border border-gray-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-orange-600";
+          stockInput.title = `Stock for ${variant.name}`;
+
+          stockInput.addEventListener("change", () => {
+            let val = parseInt(stockInput.value);
+            if (isNaN(val) || val < 0) {
+              val = 0;
+              stockInput.value = 0;
+            }
+            item.variants[vIndex].stock = val;
+            saveMenuItems();
+          });
+
+          variantRow.appendChild(variantLabel);
+          variantRow.appendChild(stockInput);
+
+          stockDiv.appendChild(variantRow);
+        });
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "flex space-x-2 mt-4 md:mt-0";
+
+        const editBtn = document.createElement("button");
+        editBtn.className = "bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600 transition flex items-center space-x-2";
+        editBtn.innerHTML = '<i class="fas fa-edit"></i><span>Edit</span>';
+        editBtn.title = "Edit item";
+        editBtn.addEventListener("click", () => {
+          window.location.href = "vendor-menu.html#edit-" + index;
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition flex items-center space-x-2";
+        deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i><span>Delete</span>';
+        deleteBtn.title = "Delete item";
+        deleteBtn.addEventListener("click", () => {
+          if (confirm(`Are you sure you want to delete "${item.name}"?`)) {
+            menuItems.splice(index, 1);
+            saveMenuItems();
+            renderMenuItems();
+            updateStats();
+          }
+        });
+
+        actionsDiv.appendChild(editBtn);
+        actionsDiv.appendChild(deleteBtn);
+
+        itemDiv.appendChild(infoDiv);
+        itemDiv.appendChild(stockDiv);
+        itemDiv.appendChild(actionsDiv);
+
+        menuItemsListEl.appendChild(itemDiv);
+      });
+    }
+
+    // Initialize dashboard
+    updateStats();
+    renderMenuItems();
+  </script>
+</body>
+</html>

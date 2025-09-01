@@ -1,0 +1,290 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1" name="viewport" />
+  <title>Vendor Orders - FoodieExpress</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    body {
+      font-family: "Montserrat", sans-serif;
+    }
+    button i {
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center space-x-2">
+        <img
+          alt="Logo of a burger icon in orange and white"
+          class="w-10 h-10"
+          height="40"
+          src="logo.png"
+          width="40"
+        />
+        <h1 class="text-2xl font-bold text-orange-600">FoodieExpress Vendor</h1>
+      </a>
+      <nav class="hidden md:flex space-x-8 text-gray-700 font-semibold">
+        <a class="hover:text-orange-600 transition" href="Dashboard.html">Dashboard</a>
+        <a class="hover:text-orange-600 transition" href="Menu.html">Menu</a>
+        <a class="hover:text-orange-600 transition font-bold text-orange-600" href="order.html">Orders</a>
+        <a class="hover:text-orange-600 transition" href="logout.html">Logout</a>
+      </nav>
+      <button
+        aria-label="Open menu"
+        class="md:hidden text-gray-700 focus:outline-none"
+        id="mobile-menu-button"
+      >
+        <i class="fas fa-bars fa-lg"></i>
+      </button>
+    </div>
+    <!-- Mobile Menu -->
+    <nav class="hidden md:hidden bg-white border-t border-gray-200" id="mobile-menu">
+      <a
+        class="block px-4 py-3 border-b border-gray-200 text-gray-700 font-semibold hover:bg-orange-50"
+        href="vendor-dashboard.html"
+        >Dashboard</a
+      >
+      <a
+        class="block px-4 py-3 border-b border-gray-200 text-gray-700 font-semibold hover:bg-orange-50"
+        href="vendor-menu.html"
+        >Menu</a
+      >
+      <a
+        class="block px-4 py-3 border-b border-gray-200 text-orange-600 font-bold hover:bg-orange-50"
+        href="vendor-orders.html"
+        >Orders</a
+      >
+      <a
+        class="block px-4 py-3 text-gray-700 font-semibold hover:bg-orange-50"
+        href="index.html"
+        >Logout</a
+      >
+    </nav>
+  </header>
+
+  <main class="container mx-auto px-4 py-12 flex-grow">
+    <h2 class="text-3xl font-bold text-orange-600 mb-8">Vendor Orders</h2>
+
+    <section class="bg-white rounded-lg shadow p-6 mb-6">
+      <h3 class="text-xl font-semibold mb-4">Filter Orders by Status</h3>
+      <div class="flex flex-wrap gap-4">
+        <button data-filter="All" class="filter-btn bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 transition font-semibold">All</button>
+        <button data-filter="Pending" class="filter-btn bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300 transition font-semibold">Pending</button>
+        <button data-filter="In Progress" class="filter-btn bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300 transition font-semibold">In Progress</button>
+        <button data-filter="Completed" class="filter-btn bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300 transition font-semibold">Completed</button>
+        <button data-filter="Cancelled" class="filter-btn bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300 transition font-semibold">Cancelled</button>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-lg shadow p-6">
+      <h3 class="text-2xl font-semibold mb-6">All Orders</h3>
+      <div id="orders-list" class="overflow-auto max-h-[600px]">
+        <!-- Orders will be rendered here -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-orange-600 text-white py-6 mt-auto">
+    <div class="container mx-auto px-4 text-center text-sm">
+      © 2024 FoodieExpress. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuButton = document.getElementById("mobile-menu-button");
+    const mobileMenu = document.getElementById("mobile-menu");
+    mobileMenuButton.addEventListener("click", () => {
+      mobileMenu.classList.toggle("hidden");
+    });
+
+    // Demo orders data (hardcoded, no API)
+    const demoOrders = [
+      {
+        id: 101,
+        date: "2024-06-01T14:30:00Z",
+        customerName: "Alice Johnson",
+        items: [
+          { name: "Classic Cheeseburger", variant: "Beef", qty: 2, price: 8.99, image: "https://storage.googleapis.com/a1aa/image/53ed0888-9d40-4261-b11f-e05007ed0c6d.jpg" },
+          { name: "Fish and Chips", variant: "Standard", qty: 1, price: 9.5, image: "https://storage.googleapis.com/a1aa/image/aacb4198-b3d4-4c29-d314-2f480567781f.jpg" }
+        ],
+        status: "Pending"
+      },
+      {
+        id: 102,
+        date: "2024-06-01T09:15:00Z",
+        customerName: "Bob Smith",
+        items: [
+          { name: "Margherita Pizza", variant: "Large", qty: 1, price: 15.99, image: "https://storage.googleapis.com/a1aa/image/e903cd98-c753-4d67-7219-034193f28650.jpg" }
+        ],
+        status: "In Progress"
+      },
+      {
+        id: 103,
+        date: "2024-05-31T18:45:00Z",
+        customerName: "Carol Lee",
+        items: [
+          { name: "Vegan Buddha Bowl", variant: "Standard", qty: 3, price: 9.99, image: "https://storage.googleapis.com/a1aa/image/4cb552ee-8c68-4dd5-3c86-ce77b9fe27f8.jpg" },
+          { name: "Chocolate Fudge Brownie", variant: "Double", qty: 2, price: 9.5, image: "https://storage.googleapis.com/a1aa/image/6899be0b-5641-4ac4-ded7-a603dfded5cc.jpg" }
+        ],
+        status: "Completed"
+      },
+      {
+        id: 104,
+        date: "2024-05-30T12:00:00Z",
+        customerName: "David Kim",
+        items: [
+          { name: "Spaghetti Bolognese", variant: "Beef", qty: 1, price: 11.0, image: "https://storage.googleapis.com/a1aa/image/8799c514-7af5-4869-95c0-926ac9e146af.jpg" },
+          { name: "Caesar Salad", variant: "Large", qty: 1, price: 9.5, image: "https://storage.googleapis.com/a1aa/image/0a1b6562-28eb-410c-8a42-d5349f95c466.jpg" }
+        ],
+        status: "Cancelled"
+      }
+    ];
+
+    const ordersListEl = document.getElementById("orders-list");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    let currentFilter = "All";
+
+    function renderOrders() {
+      ordersListEl.innerHTML = "";
+      const filteredOrders = currentFilter === "All"
+        ? demoOrders
+        : demoOrders.filter(order => order.status === currentFilter);
+
+      if (filteredOrders.length === 0) {
+        ordersListEl.innerHTML = `<p class="text-gray-600">No orders with status "${currentFilter}".</p>`;
+        return;
+      }
+
+      filteredOrders.slice().reverse().forEach(order => {
+        const orderDiv = document.createElement("div");
+        orderDiv.className = "border border-gray-300 rounded p-4 mb-6";
+
+        const orderId = document.createElement("h4");
+        orderId.className = "font-semibold text-orange-600 mb-2";
+        orderId.textContent = `Order #${order.id}`;
+
+        const date = document.createElement("p");
+        date.className = "text-gray-600 mb-2";
+        const orderDate = new Date(order.date);
+        date.textContent = `Date: ${orderDate.toLocaleString()}`;
+
+        const customer = document.createElement("p");
+        customer.className = "text-gray-700 mb-4";
+        customer.textContent = order.customerName ? `Customer: ${order.customerName}` : "Customer: N/A";
+
+        // Items container
+        const itemsContainer = document.createElement("div");
+        itemsContainer.className = "grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4";
+
+        order.items.forEach(item => {
+          const itemDiv = document.createElement("div");
+          itemDiv.className = "flex items-center space-x-4 border border-gray-200 rounded p-2";
+
+          const img = document.createElement("img");
+          img.src = item.image;
+          img.alt = `Image of ${item.name}`;
+          img.className = "w-20 h-20 object-cover rounded";
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "flex flex-col";
+
+          const nameVariant = document.createElement("p");
+          nameVariant.className = "font-semibold text-gray-800";
+          nameVariant.textContent = `${item.name} (${item.variant})`;
+
+          const qtyPrice = document.createElement("p");
+          qtyPrice.className = "text-gray-700";
+          qtyPrice.textContent = `Qty: ${item.qty} × $${item.price.toFixed(2)} = $${(item.qty * item.price).toFixed(2)}`;
+
+          infoDiv.appendChild(nameVariant);
+          infoDiv.appendChild(qtyPrice);
+
+          itemDiv.appendChild(img);
+          itemDiv.appendChild(infoDiv);
+
+          itemsContainer.appendChild(itemDiv);
+        });
+
+        const total = document.createElement("p");
+        total.className = "font-semibold text-right";
+        const totalPrice = order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+        total.textContent = `Total: $${totalPrice.toFixed(2)}`;
+
+        // Order status
+        const statusDiv = document.createElement("div");
+        statusDiv.className = "mt-3 flex items-center space-x-3";
+
+        const statusLabel = document.createElement("span");
+        statusLabel.className = "font-semibold";
+        statusLabel.textContent = "Status:";
+
+        const statusSelect = document.createElement("select");
+        statusSelect.className = "border border-gray-300 rounded px-3 py-1 focus:outline-none focus:ring-2 focus:ring-orange-600";
+        ["Pending", "In Progress", "Completed", "Cancelled"].forEach(status => {
+          const option = document.createElement("option");
+          option.value = status;
+          option.textContent = status;
+          if (order.status === status) option.selected = true;
+          statusSelect.appendChild(option);
+        });
+
+        statusSelect.addEventListener("change", () => {
+          order.status = statusSelect.value;
+          renderOrders();
+          updateFilterButtons();
+        });
+
+        statusDiv.appendChild(statusLabel);
+        statusDiv.appendChild(statusSelect);
+
+        orderDiv.appendChild(orderId);
+        orderDiv.appendChild(date);
+        orderDiv.appendChild(customer);
+        orderDiv.appendChild(itemsContainer);
+        orderDiv.appendChild(total);
+        orderDiv.appendChild(statusDiv);
+
+        ordersListEl.appendChild(orderDiv);
+      });
+    }
+
+    function updateFilterButtons() {
+      filterButtons.forEach(btn => {
+        if (btn.getAttribute("data-filter") === currentFilter) {
+          btn.classList.add("bg-orange-600", "text-white");
+          btn.classList.remove("bg-gray-200", "text-gray-800");
+        } else {
+          btn.classList.remove("bg-orange-600", "text-white");
+          btn.classList.add("bg-gray-200", "text-gray-800");
+        }
+      });
+    }
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.getAttribute("data-filter");
+        updateFilterButtons();
+        renderOrders();
+      });
+    });
+
+    // Initialize
+    updateFilterButtons();
+    renderOrders();
+  </script>
+</body>
+</html>
